@@ -1,69 +1,34 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-import java.io.IOException;
-import java.net.UnknownHostException;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-
-import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
+import iscot.events.Event;
 import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 
-public class Ventilator extends Atuador{
+public class Ventilator extends Client {
+
+	private boolean active;
 
 	public Ventilator(Areas area) {
-		super(area);
+		super(Type.ACTUATOR, area);
 	}
 
-	/**
-	 * 
-	 * @param server address and port
-	 * @param roomName: string
-	 * @throws IOException 
-	 * @throws UnknownHostException 
-	 * @throws NumberFormatException 
-	 * @throws InterruptedException 
-	 * @throws ClassNotFoundException 
-	 */
-	public static void main(String[] args) throws NumberFormatException, UnknownHostException, IOException, InterruptedException, ClassNotFoundException {
-		if(args.length!=3) {
-			System.err.println("Invalid arguments!");
-		}
-		else {
-			Ventilator ventilator = new Ventilator(Areas.valueOf(args[2]));
-			// TODO connect to server
-			ventilator.connectToServer();
+	public boolean isActive() {
+		return active;
+	}
 
-			
-			// TODO register with the server
-			ventilator.registerWithServer();
-			
-			JFrame janela = new JFrame("Ventilador em "+ ventilator.getArea());
-			janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-		
-			
-			// Criar os componentes gráficos
-			JPanel painel=new JPanel();
-			painel.setLayout(new BorderLayout());
-			VentilatorIcon ventilatorIcon = new VentilatorIcon();
-			painel.add(ventilatorIcon,BorderLayout.CENTER);
-			janela.setContentPane(painel);
-			janela.setLocation(600, 400);
-			janela.setMinimumSize(janela.getSize());
-			janela.pack();
-			janela.setVisible(true);
-			
-			Thread.sleep(5000);
-			ventilatorIcon.setAtivo(true);
-
-			// TODO: receive and handle messages from server
-			AreaVentilationOrderEvent event = (AreaVentilationOrderEvent) ventilator.getEventFromServer();
-
-			ventilatorIcon.setLigado(event.getStartVentilation());
-			
+	@Override
+	protected void onEventReceived(Event event) {
+		try {
+			if (event instanceof AreaVentilationOrderEvent order) {
+				if (order.getArea() == null || order.getArea() == getArea()) {
+					this.active = order.getStartVentilation();
+					System.out.println("[VENTILATOR ID=" + getDeviceId() + " | " + getArea() + "] Ventilação "
+							+ (this.active ? "LIGADA" : "DESLIGADA"));
+				}
+			}
+		} finally {
+			sendConsumptionAck();
 		}
 	}
 }
