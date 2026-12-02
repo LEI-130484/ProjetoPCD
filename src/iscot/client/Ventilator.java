@@ -56,8 +56,8 @@ public class Ventilator extends Atuador{
 			janela.pack();
 			janela.setVisible(true);
 			
-			Thread.sleep(5000);
-			ventilatorIcon.setAtivo(true);
+			//Thread.sleep(5000);
+			//ventilatorIcon.setAtivo(true);
 
 			// TODO: receive and handle messages from server
 			AreaVentilationOrderEvent event = (AreaVentilationOrderEvent) ventilator.getEventFromServer();
