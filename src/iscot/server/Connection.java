@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
@@ -19,6 +21,8 @@ public class Connection implements Runnable{
     private Areas area;
     private Type type;
     
+    private Deque<CountDownLatch> pendingLatches = new ArrayDeque<>();
+
 
     public Connection(Server server, Socket socket) {
         this.server = server;
@@ -57,11 +61,25 @@ public class Connection implements Runnable{
         return this.type;
     }
 
+    public synchronized void sendEvent(Event e) throws IOException {
+        this.out.writeObject(e);
+        this.out.flush();
+
+        pendingLatches.pollFirst().countDown();
+    }
+
+    public void attachLatch(CountDownLatch latch) {
+        this.pendingLatches.add(latch);
+    }
+
+    public void removeLatch(CountDownLatch latch) {
+        this.pendingLatches.remove(latch);
+    }
+
     private void serve() throws IOException, ClassNotFoundException {
         while(true) {
             Event event = (Event) in.readObject();
             server.addEvent(event.getArea(), event);
-
             
             System.out.println("Menssagem do cliente:" + event);
         }
