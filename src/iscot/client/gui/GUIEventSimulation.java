@@ -96,7 +96,7 @@ public class GUIEventSimulation extends JFrame {
 
             acIcon.setModo(novoModo);
             acIcon.setTemperatura(23.5);
-            AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, 23.5);
+            AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, true, false);
 
             System.out.println("[GUI -> ACTUATOR ORDER] AC Modo: " + ordem);
             System.out.println("[HISTÓRICO ATUADOR] Ar Condicionado " + novoModo);

@@ -4,7 +4,6 @@ import java.io.IOException;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
-import iscot.events.Event;
 import iscot.events.SensorEvent;
 import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
@@ -25,12 +24,10 @@ public class Decisor extends Client{
         super(Type.DECIDER, area);
     }
 
-    public void sendEvent(Event event) throws IOException, ClassNotFoundException {
-        getOutClient().writeObject(event);
-        getOutClient().flush();
-    }
-
     public void listens() throws ClassNotFoundException, IOException {
+        connectToServer();
+        registerWithServer();
+
         while(true) {
             SensorEvent event = (SensorEvent) getInClient().readObject();
 
@@ -56,7 +53,7 @@ public class Decisor extends Client{
     }
 
     private void handleHumidity(HumiditySensorEvent event) throws ClassNotFoundException, IOException {
-        if(event.getHumidityPercentage() < HUMIDITY_THRESHOLD) {
+        if(event.getHumidityPercentage() > HUMIDITY_THRESHOLD) {
             sendEvent(new AreaVentilationOrderEvent(getArea(), 0, true));
         } 
     }
@@ -76,4 +73,13 @@ public class Decisor extends Client{
         }
     }    
 
+    public void main(String[] args) throws ClassNotFoundException, IOException {
+        if(args.length != 3) {
+            System.out.println("erro nos argumentos");
+            return;
+        }
+
+        Decisor decisor = new Decisor(Areas.valueOf(args[2]));
+        decisor.listens();
+    }
 }

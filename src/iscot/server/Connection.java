@@ -81,7 +81,7 @@ public class Connection implements Runnable{
             Event event = (Event) in.readObject();
             server.addEvent(event.getArea(), event);
             
-            System.out.println("Menssagem do cliente:" + event);
+            //System.out.println("Menssagem do cliente:" + event);
         }
     }
 }
