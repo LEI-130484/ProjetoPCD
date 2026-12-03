@@ -3,34 +3,67 @@ package iscot.server;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.Socket;
 
+import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.Event;
 
 public class Connection implements Runnable{
 
     private ObjectInputStream in;
     private ObjectOutputStream out;
+    private Socket socket;
+    private Server server;
     
-    public Connection(ObjectInputStream in, ObjectOutputStream out) {
-        this.in = in;
-        this.out = out;
+    private Areas area;
+    private Type type;
+    
+
+    public Connection(Server server, Socket socket) {
+        this.server = server;
+        this.socket = socket;
     }
 
     public void run() {
         try {
+            doConnections(socket);
+            registerClient();
+
             serve();
         } catch (ClassNotFoundException | IOException e) {
             e.printStackTrace();
         }
     }
 
+    private void registerClient() throws ClassNotFoundException, IOException {
+        Event event = (Event) in.readObject();
+        this.type = event.getType();
+        this.area = event.getArea();
+
+        System.out.println(event);
+    }
+
+    private void doConnections(Socket socket) throws IOException {
+        this.out = new ObjectOutputStream(socket.getOutputStream());
+        this.in = new ObjectInputStream(socket.getInputStream());
+    }
+
+    public Areas getArea() {
+        return this.area;
+    }
+
+    public Type getType() {
+        return this.type;
+    }
+
     private void serve() throws IOException, ClassNotFoundException {
-        int i = 0;
         while(true) {
             Event event = (Event) in.readObject();
+            server.addEvent(event.getArea(), event);
+
             
             System.out.println("Menssagem do cliente:" + event);
-            out.writeObject("Thx" + i++);
         }
     }
 }
