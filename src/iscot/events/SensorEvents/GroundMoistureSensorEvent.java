@@ -4,19 +4,19 @@ import iscot.enums.Areas;
 import iscot.events.SensorEvent;
 
 public class GroundMoistureSensorEvent extends SensorEvent {
-    private boolean isDry;
+    private double moisture;
 
-    public GroundMoistureSensorEvent(Areas area, int id, boolean isDry) {
+    public GroundMoistureSensorEvent(Areas area, int id, double moisture) {
         super(area, id);
-        this.isDry = isDry;
+        this.moisture = moisture;
     }
 
-    public boolean isDry() {
-        return isDry;
+    public double getMoisture() {
+        return this.moisture;
     }
 
     @Override
     public String toString() {
-        return "GroundMoistureSensorEvent [Area=" + getArea() + ", Terreno Seco=" + isDry + "]";
+        return "GroundMoistureSensorEvent [Area=" + getArea() + ", Terreno Seco=" + moisture + "]";
     }
 }

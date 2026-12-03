@@ -5,10 +5,23 @@ import java.io.IOException;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.Event;
+import iscot.events.SensorEvent;
+import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
+import iscot.events.SensorEvents.GroundMoistureSensorEvent;
+import iscot.events.SensorEvents.HumiditySensorEvent;
+import iscot.events.SensorEvents.LightSensorEvent;
+import iscot.events.SensorEvents.TemperatureSensorEvent;
 
 public class Decisor extends Client{
+    private static final double HUMIDITY_THRESHOLD = 70.0;
+    private static final double LOW_LIGHT_THRESHOLD = 200.0;
+    private static final double MOISTURE_THRESHOLD = 30.0;
+    private static final double HIGH_TEMP_THRESHOLD = 26.0;
+    private static final double LOW_TEMP_THRESHOLD = 18.0;
 
-    public Decisor( Areas area) {
+    public Decisor(Areas area) {
         super(Type.DECIDER, area);
     }
 
@@ -17,6 +30,50 @@ public class Decisor extends Client{
         getOutClient().flush();
     }
 
-    
+    public void listens() throws ClassNotFoundException, IOException {
+        while(true) {
+            SensorEvent event = (SensorEvent) getInClient().readObject();
+
+            if(event instanceof GroundMoistureSensorEvent groundMoistureSensorEvent) {
+                handleMoisture(groundMoistureSensorEvent);
+            }
+            if(event instanceof HumiditySensorEvent humiditySensorEvent) {
+                handleHumidity(humiditySensorEvent);
+            }
+            if(event instanceof LightSensorEvent lightSensorEvent) {
+                handleLight(lightSensorEvent);
+            }
+            if(event instanceof TemperatureSensorEvent temperatureSensorEvent) {
+                handleTemperature(temperatureSensorEvent);
+            }
+        }
+    }
+
+    private void handleLight(LightSensorEvent event) throws ClassNotFoundException, IOException {
+        if(event.getLuz() < LOW_LIGHT_THRESHOLD) {
+            sendEvent(new AreaLightingOrderEvent(getArea(), 0, true));
+        } 
+    }
+
+    private void handleHumidity(HumiditySensorEvent event) throws ClassNotFoundException, IOException {
+        if(event.getHumidityPercentage() < HUMIDITY_THRESHOLD) {
+            sendEvent(new AreaVentilationOrderEvent(getArea(), 0, true));
+        } 
+    }
+
+    private void handleMoisture(GroundMoistureSensorEvent event) throws ClassNotFoundException, IOException {
+        if(event.getMoisture() < MOISTURE_THRESHOLD) {
+            sendEvent(new AreaVentilationOrderEvent(getArea(), 0, true));
+        } 
+    }
+
+    private void handleTemperature(TemperatureSensorEvent event) throws ClassNotFoundException, IOException {
+        if(event.getTemperature() < LOW_TEMP_THRESHOLD) {
+            sendEvent(new AreaTemperatureOrderEvent(getArea(), 0, true, false));
+        } 
+        else if(event.getTemperature() > HIGH_TEMP_THRESHOLD) {
+            sendEvent(new AreaTemperatureOrderEvent(getArea(), 0, false, true));
+        }
+    }    
 
 }

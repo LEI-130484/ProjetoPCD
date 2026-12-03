@@ -21,7 +21,7 @@ public class Connection implements Runnable{
     private Areas area;
     private Type type;
     
-    private Deque<CountDownLatch> pendingLatches = new ArrayDeque<>();
+    private Deque<ModifiedCountdownLatch> pendingLatches = new ArrayDeque<>();
 
 
     public Connection(Server server, Socket socket) {
@@ -68,11 +68,11 @@ public class Connection implements Runnable{
         pendingLatches.pollFirst().countDown();
     }
 
-    public void attachLatch(CountDownLatch latch) {
+    public void attachLatch(ModifiedCountdownLatch latch) {
         this.pendingLatches.add(latch);
     }
 
-    public void removeLatch(CountDownLatch latch) {
+    public void removeLatch(ModifiedCountdownLatch latch) {
         this.pendingLatches.remove(latch);
     }
 

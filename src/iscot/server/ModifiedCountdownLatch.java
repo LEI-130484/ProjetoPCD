@@ -1,9 +1,9 @@
 package iscot.server;
 
-public class CountDownLatch {
+public class ModifiedCountdownLatch {
     private int count ;
 
-    public CountDownLatch(int count) {
+    public ModifiedCountdownLatch(int count) {
         this.count = count;
     }
     public synchronized void await(int sec) throws InterruptedException {

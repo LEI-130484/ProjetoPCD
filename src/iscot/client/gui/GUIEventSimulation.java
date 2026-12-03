@@ -55,7 +55,7 @@ public class GUIEventSimulation extends JFrame {
                 " ", "Sensor Humidade Solo", "%",
                 0.0, 100.0, 1.0, 30.0,
                     valor -> {
-                        GroundMoistureSensorEvent evento = new GroundMoistureSensorEvent(Areas.Garden, 3, valor < 30.0);
+                        GroundMoistureSensorEvent evento = new GroundMoistureSensorEvent(Areas.Garden, 3, valor);
                     System.out.println("[GUI -> SENSOR EVENT] " + evento);
                 }
         );

@@ -4,19 +4,27 @@ import iscot.enums.Areas;
 import iscot.events.HighLevelOrderEvent;
 
 public class AreaTemperatureOrderEvent extends HighLevelOrderEvent {
-    private double targetTemperature;
+    private boolean heating;
+    private boolean cooling;
 
-    public AreaTemperatureOrderEvent(Areas area, int id, double targetTemperature) {
+    public AreaTemperatureOrderEvent(Areas area, int id, boolean heating, boolean cooling) {
         super(area, id);
-        this.targetTemperature = targetTemperature;
+
+        this.cooling = cooling;
+        this.heating = heating;
     }
 
-    public double getTargetTemperature() {
-        return targetTemperature;
+    //-1 arrefecer
+    // 1 aquecer
+    public int getOrder() {
+        if(this.cooling) {
+            return -1;
+        }
+        return 1;
     }
 
     @Override
     public String toString() {
-        return "AreaTemperatureOrderEvent [Area=" + getArea() + ", TempAlvo=" + targetTemperature + "ºC]";
+        return "AreaTemperatureOrderEvent [Area=" + getArea() + ", Ordem=" + getOrder() + "ºC]";
     }
 }

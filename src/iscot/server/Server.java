@@ -49,7 +49,7 @@ public class Server {
     private void dispatchAndWaitConsumption(Areas area, Event event) throws IOException, InterruptedException {
         LinkedList<Connection> suitableConnections = getSuitableConnections(area, event);
 
-        CountDownLatch latch = new CountDownLatch(suitableConnections.size());
+        ModifiedCountdownLatch latch = new ModifiedCountdownLatch(suitableConnections.size());
         for(Connection c: suitableConnections) {
             c.attachLatch(latch);
         }
@@ -117,7 +117,7 @@ public class Server {
     }
 
     public static void main(String[] args) throws ClassNotFoundException, IOException {
-        Server server = new Server(10);
+        Server server = new Server(10, 10);
         server.startServing();
     }
 
