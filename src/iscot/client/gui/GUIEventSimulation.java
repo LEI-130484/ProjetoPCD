@@ -1,6 +1,10 @@
 package iscot.client.gui;
 
 import iscot.enums.Areas;
+import iscot.client.GroundMoistureSensor;
+import iscot.client.HumiditySensor;
+import iscot.client.LightSensor;
+import iscot.client.TemperaturaSensor;
 import iscot.enums.AirConditioningMode;
 import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
@@ -13,8 +17,10 @@ import iscot.events.SensorEvents.LightSensorEvent;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 
 public class GUIEventSimulation extends JFrame {
+    private final Areas AREA = Areas.WC;
 
     private final LightIcon luzIcon;
     private final ACIcon acIcon;
@@ -22,6 +28,7 @@ public class GUIEventSimulation extends JFrame {
     private final IrrigationIcon regaIcon;
 
     public GUIEventSimulation() {
+
         setTitle("IscoT - Simulação GUI Alargada (Fases 1 a 3)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridLayout(2, 4, 15, 15));
@@ -29,46 +36,51 @@ public class GUIEventSimulation extends JFrame {
         // ==========================================
         // 1. SENSORES (Painéis de Controlo)
         // ==========================================
+        TemperaturaSensor temperaturaSensor = new TemperaturaSensor(AREA);
+        GroundMoistureSensor groundMoistureSensor = new GroundMoistureSensor(AREA);
+        LightSensor lightSensor = new LightSensor(AREA);
+        HumiditySensor humiditySensor = new HumiditySensor(AREA);
 
-        // Sensor de Temperatura
-        SensorControl sensorTemp = new SensorControl(
-                " ", "Sensor Temperatura", "ºC",
-                16.0, 30.0, 0.5, 23.0,
-                valor -> {
-                    TemperatureSensorEvent evento = new TemperatureSensorEvent(Areas.Kitchen, 1, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
-                }
-        );
-
-        // Sensor de Humidade do Ar
-        SensorControl sensorHumidadeAr = new SensorControl(
-                " ", "Sensor Humidade Ar", "%",
-                0.0, 100.0, 1.0, 50.0,
-                valor -> {
-                    HumiditySensorEvent evento = new HumiditySensorEvent(Areas.WC, 2, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
-                }
-        );
-
-        // Sensor de Humidade do Solo
-        SensorControl sensorSolo = new SensorControl(
-                " ", "Sensor Humidade Solo", "%",
-                0.0, 100.0, 1.0, 30.0,
+        try {
+            // Sensor de Temperatura
+            SensorControl sensorTemp = new SensorControl(
+                    " ", "Sensor Temperatura", "ºC",
+                    16.0, 30.0, 0.5, 23.0,
                     valor -> {
-                        GroundMoistureSensorEvent evento = new GroundMoistureSensorEvent(Areas.Garden, 3, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
-                }
-        );
+                        temperaturaSensor.sendEvent(new TemperatureSensorEvent(AREA, 1, valor));
+                    }
+            );
 
-        // Sensor de Luz
-        SensorControl sensorLuz = new SensorControl(
-                " ", "Sensor de Luz", "lx",
-                0.0, 1000.0, 10.0, 200.0,
-                valor -> {
-                    LightSensorEvent evento = new LightSensorEvent(Areas.LivingRoom, 4, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
-                }
-        );
+            // Sensor de Humidade do Ar
+            SensorControl sensorHumidadeAr = new SensorControl(
+                    " ", "Sensor Humidade Ar", "%",
+                    0.0, 100.0, 1.0, 50.0,
+                    valor -> {
+                        humiditySensor.sendEvent(new HumiditySensorEvent(AREA, 1, valor));
+                    }
+            );
+
+            // Sensor de Humidade do Solo
+            SensorControl sensorSolo = new SensorControl(
+                    " ", "Sensor Humidade Solo", "%",
+                    0.0, 100.0, 1.0, 30.0,
+                    valor -> {
+                        groundMoistureSensor.sendEvent(new GroundMoistureSensorEvent(AREA, 1, valor));
+                    }
+            );
+
+            // Sensor de Luz
+            SensorControl sensorLuz = new SensorControl(
+                    " ", "Sensor de Luz", "lx",
+                    0.0, 1000.0, 10.0, 200.0,
+                    valor -> {
+                        lightSensor.sendEvent(new LightSensorEvent(AREA, 1, valor));
+                    }
+            );
+        } catch (ClassNotFoundException | IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
 
         // ==========================================
         // 2. ATUADORES (Componentes Visuais + Botões de Simulação)
