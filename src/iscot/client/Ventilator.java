@@ -62,13 +62,12 @@ public class Ventilator extends Atuador{
 			//ventilatorIcon.setAtivo(true);
 
 			// TODO: receive and handle messages from server
-			while(true) {
-				HighLevelOrderEvent event = (HighLevelOrderEvent) ventilator.getEventFromServer();
-				if(event instanceof AreaVentilationOrderEvent areaVentilationOrderEvent) {
+            HighLevelOrderEvent event = (HighLevelOrderEvent) ventilator.getEventFromServer();
+            if(event instanceof AreaVentilationOrderEvent areaVentilationOrderEvent) {
 
-					ventilatorIcon.setLigado(areaVentilationOrderEvent.getStartVentilation() == AirConditioningMode.Ventilação ? true : false);
-				}
-			}
+                ventilatorIcon.setLigado(areaVentilationOrderEvent.getStartVentilation() == AirConditioningMode.Ventilação ? true : false);
+            }
+			
 		}
 	}
 }

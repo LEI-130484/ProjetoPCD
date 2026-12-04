@@ -9,7 +9,7 @@ import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.events.SensorEvents.HumiditySensorEvent;
 
-public class HumiditySensor extends Sensor{
+public class HumiditySensor extends Sensor {
 
 	public HumiditySensor(Areas area) {
 		super(area);

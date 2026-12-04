@@ -1,10 +1,14 @@
 package iscot.client.gui;
 
 import iscot.enums.Areas;
+import iscot.client.AC;
 import iscot.client.GroundMoistureSensor;
 import iscot.client.HumiditySensor;
 import iscot.client.LightSensor;
+import iscot.client.Luz;
+import iscot.client.Rega;
 import iscot.client.TemperaturaSensor;
+import iscot.client.Ventilator;
 import iscot.enums.AirConditioningMode;
 import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
@@ -41,57 +45,76 @@ public class GUIEventSimulation extends JFrame {
         LightSensor lightSensor = new LightSensor(AREA);
         HumiditySensor humiditySensor = new HumiditySensor(AREA);
 
-        try {
-            // Sensor de Temperatura
-            SensorControl sensorTemp = new SensorControl(
-                    " ", "Sensor Temperatura", "ºC",
-                    16.0, 30.0, 0.5, 23.0,
-                    valor -> {
+        // Sensor de Temperatura
+        SensorControl sensorTemp = new SensorControl(
+                " ", "Sensor Temperatura", "ºC",
+                16.0, 30.0, 0.5, 23.0,
+                valor -> {
+                    try {
                         temperaturaSensor.sendEvent(new TemperatureSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
                     }
-            );
+                }
+        );
 
-            // Sensor de Humidade do Ar
-            SensorControl sensorHumidadeAr = new SensorControl(
-                    " ", "Sensor Humidade Ar", "%",
-                    0.0, 100.0, 1.0, 50.0,
-                    valor -> {
+        // Sensor de Humidade do Ar
+        SensorControl sensorHumidadeAr = new SensorControl(
+                " ", "Sensor Humidade Ar", "%",
+                0.0, 100.0, 1.0, 50.0,
+                valor -> {
+                    try {
                         humiditySensor.sendEvent(new HumiditySensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
                     }
-            );
+                }
+        );
 
-            // Sensor de Humidade do Solo
-            SensorControl sensorSolo = new SensorControl(
-                    " ", "Sensor Humidade Solo", "%",
-                    0.0, 100.0, 1.0, 30.0,
-                    valor -> {
+        // Sensor de Humidade do Solo
+        SensorControl sensorSolo = new SensorControl(
+                " ", "Sensor Humidade Solo", "%",
+                0.0, 100.0, 1.0, 30.0,
+                valor -> {
+                    try {
                         groundMoistureSensor.sendEvent(new GroundMoistureSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
                     }
-            );
+                }
+        );
 
-            // Sensor de Luz
-            SensorControl sensorLuz = new SensorControl(
-                    " ", "Sensor de Luz", "lx",
-                    0.0, 1000.0, 10.0, 200.0,
-                    valor -> {
+        // Sensor de Luz
+        SensorControl sensorLuz = new SensorControl(
+                " ", "Sensor de Luz", "lx",
+                0.0, 1000.0, 10.0, 200.0,
+                valor -> {
+                    try {
                         lightSensor.sendEvent(new LightSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
                     }
-            );
-        } catch (ClassNotFoundException | IOException e) {
-            System.err.println(e);
-        }
+                }
+        );
 
         // ==========================================
         // 2. ATUADORES (Componentes Visuais + Botões de Simulação)
         // ==========================================
+        Luz luz = new Luz(AREA);
+        Rega rega = new Rega(AREA);
+        AC ac = new AC(AREA);
+        Ventilator ventilator = new Ventilator(AREA);
+
+        
         
         // A) Atuador de Iluminação (LightIcon)
+
         luzIcon = new LightIcon();
-        JButton btnLuz = new JButton("Ligar/Desligar Luz");
-        btnLuz.addActionListener(e -> {
-        boolean novoEstado = !luzIcon.isLigada();
-        AreaLightingOrderEvent ordem = new AreaLightingOrderEvent(Areas.Kitchen, 101, novoEstado);
-        luzIcon.setLigada(novoEstado);
+        luzIcon.setLigada(true);
         System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
         System.out.println("[HISTÓRICO ATUADOR] Luz " + (novoEstado ? "LIGADA" : "DESLIGADA"));
         });
