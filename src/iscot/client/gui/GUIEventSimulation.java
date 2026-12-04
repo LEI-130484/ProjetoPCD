@@ -112,58 +112,24 @@ public class GUIEventSimulation extends JFrame {
         
         
         // A) Atuador de Iluminação (LightIcon)
-
         luzIcon = new LightIcon();
-        luzIcon.setLigada(true);
-        System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-        System.out.println("[HISTÓRICO ATUADOR] Luz " + (novoEstado ? "LIGADA" : "DESLIGADA"));
-        });
-        JPanel painelLuz = criarPainelAtuador("Iluminação", luzIcon, btnLuz);
+        luzIcon.setLigada(false);
+        JPanel painelLuz = criarPainelAtuador("Luz", luzIcon);
     
         // B) Atuador de Ar Condicionado (ACIcon)
         acIcon = new ACIcon();
-        JButton btnAC = new JButton("Ligar/Desligar AC");
-        btnAC.addActionListener(e -> {
-        AirConditioningMode novoModo = (acIcon.getModo() == AirConditioningMode.Desligado)
-                ? AirConditioningMode.Frio
-                : AirConditioningMode.Desligado;
-        
-        acIcon.setModo(novoModo);
-        acIcon.setTemperatura(23.5);
-        AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, AirConditioningMode.Aquecimento);
-        
-        System.out.println("[GUI -> ACTUATOR ORDER] AC Modo: " + ordem);
-        System.out.println("[HISTÓRICO ATUADOR] Ar Condicionado " + novoModo);
-        });
-        JPanel painelAC = criarPainelAtuador("Ar Condicionado", acIcon, btnAC);
+        acIcon.setModo(AirConditioningMode.Desligado);
+        JPanel painelAC = criarPainelAtuador("AC", acIcon);
     
         // C) Atuador de Ventilação (VentilatorIcon)
         ventiladorIcon = new VentilatorIcon();
-        JButton btnVentilador = new JButton("Ligar/Desligar Ventilador");
-        btnVentilador.addActionListener(e -> {
-        boolean novoEstado = !ventiladorIcon.isLigado();
-        ventiladorIcon.setLigado(novoEstado);
-        AreaVentilationOrderEvent ordem = new AreaVentilationOrderEvent(Areas.WC, 103, AirConditioningMode.Ventilação);
-        
-        System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-        System.out.println("[HISTÓRICO ATUADOR] Ventilador " + (novoEstado ? "LIGADO" : "DESLIGADO"));
-        });
-        JPanel painelVentilador = criarPainelAtuador("Ventilação", ventiladorIcon, btnVentilador);
+        ventiladorIcon.setLigado(false);
+        JPanel painelVentilador = criarPainelAtuador("Ventilador", ventiladorIcon);
     
         // D) Atuador de Rega (IrrigationIcon)
         regaIcon = new IrrigationIcon();
-        JButton btnRega = new JButton("Ligar/Desligar Rega");
-        btnRega.addActionListener(e -> {
-        boolean novoEstado = !regaIcon.isAtiva();
-        regaIcon.setAtiva(novoEstado);
-        regaIcon.setZona(1);
-        regaIcon.setDuracao(15);
-        AreaIrrigationOrderEvent ordem = new AreaIrrigationOrderEvent(Areas.Garden, 104, novoEstado);
-        
-        System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-        System.out.println("[HISTÓRICO ATUADOR] Rega " + (novoEstado ? "LIGADA" : "DESLIGADA"));
-        });
-        JPanel painelRega = criarPainelAtuador("Rega", regaIcon, btnRega);
+        regaIcon.setAtiva(false);
+        JPanel painelRega = criarPainelAtuador("Rega", regaIcon);
     
         // Adicionar todos os painéis à janela principal
         add(sensorTemp);
@@ -181,11 +147,10 @@ public class GUIEventSimulation extends JFrame {
 
     }
 
-    private JPanel criarPainelAtuador(String titulo, JComponent icone, JButton botao) {
+    private JPanel criarPainelAtuador(String titulo, JComponent icone) {
         JPanel painel = new JPanel(new BorderLayout(5, 5));
         painel.setBorder(BorderFactory.createTitledBorder(titulo));
         painel.add(icone, BorderLayout.CENTER);
-        painel.add(botao, BorderLayout.SOUTH);
         return painel;
     }
 

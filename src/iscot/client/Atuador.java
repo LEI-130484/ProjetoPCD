@@ -23,31 +23,31 @@ public abstract class Atuador extends Client{
         return event;
     }
 
-    public boolean isSuitable(Atuador atuador, HighLevelOrderEvent event) {
-        if(atuador instanceof Luz && event instanceof AreaLightingOrderEvent) {
-            return true;
+    public boolean isSuitable(HighLevelOrderEvent event) {
+        if(this instanceof Luz) {
+            return event instanceof AreaLightingOrderEvent;
         }
 
-        if(atuador instanceof AC && event instanceof AreaTemperatureOrderEvent) {
-            return true;
+        if(this instanceof AC) {
+            return event instanceof AreaTemperatureOrderEvent;
         }
 
-        if(atuador instanceof Rega && event instanceof AreaIrrigationOrderEvent) {
-            return true;
+        if(this instanceof Rega) {
+            return event instanceof AreaIrrigationOrderEvent;
         }
 
-        if(atuador instanceof Ventilator && event instanceof AreaVentilationOrderEvent) {
-            return true;
+        if(this instanceof Ventilator) {
+            return event instanceof AreaVentilationOrderEvent;
         }
 
         return false;
     }
 
 
-    public HighLevelOrderEvent listenToServer(Atuador atuador) throws ClassNotFoundException, IOException {
+    public HighLevelOrderEvent listenToServer() throws ClassNotFoundException, IOException {
         while(true) {
             HighLevelOrderEvent event = (HighLevelOrderEvent) getEventFromServer();
-            if(isSuitable(atuador, event)) {
+            if(isSuitable(event)) {
                 return event;
             }
 	    }
