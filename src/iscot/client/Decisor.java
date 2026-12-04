@@ -20,6 +20,10 @@ public class Decisor extends Client{
     private static final double HIGH_TEMP_THRESHOLD = 26.0;
     private static final double LOW_TEMP_THRESHOLD = 18.0;
 
+    public Decisor() {
+        super(Type.DECIDER, Areas.WC);
+    }
+
     public Decisor(Areas area) {
         super(Type.DECIDER, area);
     }
@@ -30,6 +34,7 @@ public class Decisor extends Client{
 
         while(true) {
             SensorEvent event = (SensorEvent) getInClient().readObject();
+            System.out.println(event);
 
             if(event instanceof GroundMoistureSensorEvent groundMoistureSensorEvent) {
                 handleMoisture(groundMoistureSensorEvent);

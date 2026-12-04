@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
+import iscot.events.HighLevelOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 
 public class Ventilator extends Atuador{
@@ -60,9 +61,14 @@ public class Ventilator extends Atuador{
 			//ventilatorIcon.setAtivo(true);
 
 			// TODO: receive and handle messages from server
-			AreaVentilationOrderEvent event = (AreaVentilationOrderEvent) ventilator.getEventFromServer();
+			while(true) {
+				HighLevelOrderEvent event = (HighLevelOrderEvent) ventilator.getEventFromServer();
+				if(event instanceof AreaVentilationOrderEvent areaVentilationOrderEvent) {
+							
+					ventilatorIcon.setLigado(areaVentilationOrderEvent.getStartVentilation());
+				}
 
-			ventilatorIcon.setLigado(event.getStartVentilation());
+			}
 			
 		}
 	}
