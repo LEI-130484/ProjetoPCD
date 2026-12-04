@@ -42,6 +42,7 @@ public abstract class Client {
 	} 
 
     public void sendEvent(Event event) throws IOException, ClassNotFoundException {
+        System.out.println("Enviei: " + event);
         getOutClient().writeObject(event);
         getOutClient().flush();
     }

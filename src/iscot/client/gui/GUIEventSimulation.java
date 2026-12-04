@@ -96,7 +96,7 @@ public class GUIEventSimulation extends JFrame {
 
             acIcon.setModo(novoModo);
             acIcon.setTemperatura(23.5);
-            AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, true, false);
+            AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, AirConditioningMode.Aquecimento);
 
             System.out.println("[GUI -> ACTUATOR ORDER] AC Modo: " + ordem);
             System.out.println("[HISTÓRICO ATUADOR] Ar Condicionado " + novoModo);
@@ -109,7 +109,7 @@ public class GUIEventSimulation extends JFrame {
         btnVentilador.addActionListener(e -> {
             boolean novoEstado = !ventiladorIcon.isLigado();
             ventiladorIcon.setLigado(novoEstado);
-            AreaVentilationOrderEvent ordem = new AreaVentilationOrderEvent(Areas.WC, 103, novoEstado);
+            AreaVentilationOrderEvent ordem = new AreaVentilationOrderEvent(Areas.WC, 103, AirConditioningMode.Ventilação);
 
             System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
             System.out.println("[HISTÓRICO ATUADOR] Ventilador " + (novoEstado ? "LIGADO" : "DESLIGADO"));

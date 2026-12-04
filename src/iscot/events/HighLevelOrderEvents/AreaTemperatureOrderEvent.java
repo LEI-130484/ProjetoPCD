@@ -1,26 +1,20 @@
 package iscot.events.HighLevelOrderEvents;
 
+import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.events.HighLevelOrderEvent;
 
 public class AreaTemperatureOrderEvent extends HighLevelOrderEvent {
-    private boolean heating;
-    private boolean cooling;
+    private AirConditioningMode conditioningMode;
 
-    public AreaTemperatureOrderEvent(Areas area, int id, boolean heating, boolean cooling) {
+    public AreaTemperatureOrderEvent(Areas area, int id, AirConditioningMode mode) {
         super(area, id);
 
-        this.cooling = cooling;
-        this.heating = heating;
+        this.conditioningMode = mode;
     }
 
-    //-1 arrefecer
-    // 1 aquecer
-    public int getOrder() {
-        if(this.cooling) {
-            return -1;
-        }
-        return 1;
+    public AirConditioningMode getOrder() {
+        return this.conditioningMode;
     }
 
     @Override
