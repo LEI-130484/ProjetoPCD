@@ -2,6 +2,7 @@ package iscot.client.gui;
 
 import iscot.enums.Areas;
 import iscot.client.AC;
+import iscot.client.Decisor;
 import iscot.client.GroundMoistureSensor;
 import iscot.client.HumiditySensor;
 import iscot.client.LightSensor;
@@ -10,12 +11,10 @@ import iscot.client.Rega;
 import iscot.client.TemperaturaSensor;
 import iscot.client.Ventilator;
 import iscot.enums.AirConditioningMode;
-import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
 import iscot.events.SensorEvents.TemperatureSensorEvent;
+import iscot.server.Server;
 import iscot.events.SensorEvents.HumiditySensorEvent;
+import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 import iscot.events.SensorEvents.GroundMoistureSensorEvent;
 import iscot.events.SensorEvents.LightSensorEvent;
 
@@ -32,7 +31,6 @@ public class GUIEventSimulation extends JFrame {
     private final IrrigationIcon regaIcon;
 
     public GUIEventSimulation() throws ClassNotFoundException, IOException {
-
         setTitle("IscoT - Simulação GUI Alargada (Fases 1 a 3)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridLayout(2, 4, 15, 15));
@@ -41,9 +39,20 @@ public class GUIEventSimulation extends JFrame {
         // 1. SENSORES (Painéis de Controlo)
         // ==========================================
         TemperaturaSensor temperaturaSensor = new TemperaturaSensor(AREA);
+        temperaturaSensor.connectToServer();
+        temperaturaSensor.registerWithServer();
+
         GroundMoistureSensor groundMoistureSensor = new GroundMoistureSensor(AREA);
+        groundMoistureSensor.connectToServer();
+        groundMoistureSensor.registerWithServer();
+
         LightSensor lightSensor = new LightSensor(AREA);
+        lightSensor.connectToServer();
+        lightSensor.registerWithServer();
+
         HumiditySensor humiditySensor = new HumiditySensor(AREA);
+        humiditySensor.connectToServer();
+        humiditySensor.registerWithServer();
 
         // Sensor de Temperatura
         SensorControl sensorTemp = new SensorControl(
@@ -53,7 +62,6 @@ public class GUIEventSimulation extends JFrame {
                     try {
                         temperaturaSensor.sendEvent(new TemperatureSensorEvent(AREA, 1, valor));
                     } catch (ClassNotFoundException | IOException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 }
@@ -67,7 +75,6 @@ public class GUIEventSimulation extends JFrame {
                     try {
                         humiditySensor.sendEvent(new HumiditySensorEvent(AREA, 1, valor));
                     } catch (ClassNotFoundException | IOException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 }
@@ -81,7 +88,6 @@ public class GUIEventSimulation extends JFrame {
                     try {
                         groundMoistureSensor.sendEvent(new GroundMoistureSensorEvent(AREA, 1, valor));
                     } catch (ClassNotFoundException | IOException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 }
@@ -95,7 +101,6 @@ public class GUIEventSimulation extends JFrame {
                     try {
                         lightSensor.sendEvent(new LightSensorEvent(AREA, 1, valor));
                     } catch (ClassNotFoundException | IOException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 }
@@ -108,6 +113,8 @@ public class GUIEventSimulation extends JFrame {
         Rega rega = new Rega(AREA);
         AC ac = new AC(AREA);
         Ventilator ventilator = new Ventilator(AREA);
+        ventilator.connectToServer();
+        ventilator.registerWithServer();
 
         
         
@@ -130,6 +137,16 @@ public class GUIEventSimulation extends JFrame {
         regaIcon = new IrrigationIcon();
         regaIcon.setAtiva(false);
         JPanel painelRega = criarPainelAtuador("Rega", regaIcon);
+
+        Thread threadVentilador = new Thread(() -> {
+            try {
+                AreaVentilationOrderEvent event = (AreaVentilationOrderEvent) ventilator.listenToServer();
+			    ventiladorIcon.setLigado(event.getStartVentilation() == AirConditioningMode.Ventilação ? true : false);
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Ventilador");
+        threadVentilador.start();
     
         // Adicionar todos os painéis à janela principal
         add(sensorTemp);
@@ -137,10 +154,10 @@ public class GUIEventSimulation extends JFrame {
         add(sensorSolo);
         add(sensorLuz);
     
-        add(painelLuz);
         add(painelAC);
         add(painelVentilador);
         add(painelRega);
+        add(painelLuz);
 
         pack();
         setLocationRelativeTo(null);
