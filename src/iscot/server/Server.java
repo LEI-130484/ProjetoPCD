@@ -116,6 +116,11 @@ public class Server {
         }
     }
 
+    public void removeClient(Connection connection) {
+        System.out.println("removed a client");
+        this.connections.remove(connection);
+    }
+
     public static void main(String[] args) throws ClassNotFoundException, IOException {
         Server server = new Server(10, 10);
         server.startServing();
