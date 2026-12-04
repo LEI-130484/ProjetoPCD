@@ -8,6 +8,7 @@ import java.net.Socket;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.Event;
 import iscot.events.RegistrationEvent;
 import iscot.server.Server;
 
@@ -38,7 +39,13 @@ public abstract class Client {
 
 	public Type getType() {
 		return this.type;
-	}
+	} 
+
+    public void sendEvent(Event event) throws IOException, ClassNotFoundException {
+        System.out.println("Enviei: " + event);
+        getOutClient().writeObject(event);
+        getOutClient().flush();
+    }
 
     public void registerWithServer() throws IOException {
         getOutClient().writeObject(new RegistrationEvent(type, area, 0));
@@ -50,5 +57,9 @@ public abstract class Client {
 
         this.out = new ObjectOutputStream(socket.getOutputStream());
         this.in = new ObjectInputStream(socket.getInputStream());
+    }
+
+    public void closeConnection() throws IOException {
+        this.socket.close();
     }
 }

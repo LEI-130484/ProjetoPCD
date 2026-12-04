@@ -35,12 +35,11 @@ public class HumiditySensor extends Sensor{
 			sensor.connectToServer();
 
 			// TODO register with the server
-			//sensor.registerWithServer();
-			
+			sensor.registerWithServer();
+
 
 			JFrame janela = new JFrame("Humidade em "+ sensor.getArea());
 			janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
 			
 			// Criar os componentes gráficos
 			JPanel painel=new JPanel();

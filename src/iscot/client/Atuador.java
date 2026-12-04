@@ -14,6 +14,7 @@ public abstract class Atuador extends Client{
 
     public HighLevelOrderEvent getEventFromServer() throws ClassNotFoundException, IOException {
         HighLevelOrderEvent event = (HighLevelOrderEvent) getInClient().readObject();
+        System.out.println(event);
 
         return event;
     }
