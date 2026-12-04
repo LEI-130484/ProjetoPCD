@@ -11,7 +11,7 @@ public class AreaIrrigationOrderEvent extends HighLevelOrderEvent {
         this.startIrrigation = startIrrigation;
     }
 
-    public boolean isStartIrrigation() {
+    public boolean startIrrigation() {
         return startIrrigation;
     }
 

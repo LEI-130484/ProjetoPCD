@@ -85,12 +85,12 @@ public class Decisor extends Client{
     }    
 
     public void main(String[] args) throws ClassNotFoundException, IOException {
-        if(args.length != 3) {
+        if(args.length != 1) {
             System.out.println("erro nos argumentos");
             return;
         }
 
-        Decisor decisor = new Decisor(Areas.valueOf(args[2]));
+        Decisor decisor = new Decisor(Areas.valueOf(args[0]));
         decisor.listens();
     }
 }

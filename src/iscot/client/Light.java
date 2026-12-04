@@ -2,9 +2,9 @@ package iscot.client;
 
 import iscot.enums.Areas;
 
-public class Rega extends Atuador {
+public class Light extends Atuador {
     
-    public Rega(Areas area) {
+    public Light(Areas area) {
         super(area);
     }
 }

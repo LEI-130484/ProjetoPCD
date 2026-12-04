@@ -24,7 +24,7 @@ public abstract class Atuador extends Client{
     }
 
     public boolean isSuitable(HighLevelOrderEvent event) {
-        if(this instanceof Luz) {
+        if(this instanceof Light) {
             return event instanceof AreaLightingOrderEvent;
         }
 
@@ -32,7 +32,7 @@ public abstract class Atuador extends Client{
             return event instanceof AreaTemperatureOrderEvent;
         }
 
-        if(this instanceof Rega) {
+        if(this instanceof Irrigation) {
             return event instanceof AreaIrrigationOrderEvent;
         }
 

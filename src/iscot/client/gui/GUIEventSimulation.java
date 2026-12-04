@@ -6,8 +6,8 @@ import iscot.client.Decisor;
 import iscot.client.GroundMoistureSensor;
 import iscot.client.HumiditySensor;
 import iscot.client.LightSensor;
-import iscot.client.Luz;
-import iscot.client.Rega;
+import iscot.client.Light;
+import iscot.client.Irrigation;
 import iscot.client.TemperaturaSensor;
 import iscot.client.Ventilator;
 import iscot.enums.AirConditioningMode;
@@ -109,8 +109,8 @@ public class GUIEventSimulation extends JFrame {
         // ==========================================
         // 2. ATUADORES (Componentes Visuais + Botões de Simulação)
         // ==========================================
-        Luz luz = new Luz(AREA);
-        Rega rega = new Rega(AREA);
+        Light luz = new Light(AREA);
+        Irrigation rega = new Irrigation(AREA);
         AC ac = new AC(AREA);
         Ventilator ventilator = new Ventilator(AREA);
         ventilator.connectToServer();
