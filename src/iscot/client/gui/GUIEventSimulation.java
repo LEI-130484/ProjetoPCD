@@ -171,6 +171,7 @@ public class GUIEventSimulation extends JFrame {
         Thread threadRega = new Thread(() -> {
             try {
                 AreaIrrigationOrderEvent event = (AreaIrrigationOrderEvent) rega.listenToServer();
+                //System.out.println(event.startIrrigation());
                 regaIcon.setAtivo(event.startIrrigation());
             } catch (ClassNotFoundException | IOException e) {
                 e.printStackTrace();

@@ -58,6 +58,9 @@ public class Decisor extends Client{
         if(event.getLuz() < LOW_LIGHT_THRESHOLD) {
             sendEvent(new AreaLightingOrderEvent(getArea(), 0, true));
         } 
+        else {
+            sendEvent(new AreaLightingOrderEvent(getArea(), 0, false));
+        }
     }
 
     private void handleHumidity(HumiditySensorEvent event) throws ClassNotFoundException, IOException {
@@ -73,6 +76,9 @@ public class Decisor extends Client{
         if(event.getMoisture() < MOISTURE_THRESHOLD) {
             sendEvent(new AreaIrrigationOrderEvent(getArea(), 0, true));
         } 
+        else {
+            sendEvent(new AreaIrrigationOrderEvent(getArea(), 0, false));
+        }
     }
 
     private void handleTemperature(TemperatureSensorEvent event) throws ClassNotFoundException, IOException {
