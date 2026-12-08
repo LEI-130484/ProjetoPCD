@@ -11,7 +11,7 @@ public class AreaLightingOrderEvent extends HighLevelOrderEvent {
         this.turnOn = turnOn;
     }
 
-    public boolean isTurnOn() {
+    public boolean turnOn() {
         return turnOn;
     }
 

@@ -36,7 +36,7 @@ public class Connection implements Runnable{
 
             serve();
         } catch (ClassNotFoundException | IOException e) {
-            e.printStackTrace();
+            this.server.removeClient(this);
         }
     }
 
@@ -80,8 +80,6 @@ public class Connection implements Runnable{
         while(true) {
             Event event = (Event) in.readObject();
             server.addEvent(event.getArea(), event);
-            
-            //System.out.println("Menssagem do cliente:" + event);
         }
     }
 }

@@ -39,6 +39,7 @@ public class Server {
         try {
             while (!Thread.currentThread().isInterrupted()) {
                 Event event = queue.take();
+                System.out.println(event);
                 dispatchAndWaitConsumption(area, event);
             }
         } catch (InterruptedException | IOException e) {
@@ -114,6 +115,11 @@ public class Server {
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
+    }
+
+    public void removeClient(Connection connection) {
+        System.out.println("removed a client");
+        this.connections.remove(connection);
     }
 
     public static void main(String[] args) throws ClassNotFoundException, IOException {

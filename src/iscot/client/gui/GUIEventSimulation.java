@@ -1,27 +1,37 @@
 package iscot.client.gui;
 
 import iscot.enums.Areas;
+import iscot.client.AC;
+import iscot.client.GroundMoistureSensor;
+import iscot.client.HumiditySensor;
+import iscot.client.LightSensor;
+import iscot.client.Light;
+import iscot.client.Irrigation;
+import iscot.client.TemperaturaSensor;
+import iscot.client.Ventilator;
 import iscot.enums.AirConditioningMode;
-import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
-import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
 import iscot.events.SensorEvents.TemperatureSensorEvent;
 import iscot.events.SensorEvents.HumiditySensorEvent;
+import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 import iscot.events.SensorEvents.GroundMoistureSensorEvent;
 import iscot.events.SensorEvents.LightSensorEvent;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 
 public class GUIEventSimulation extends JFrame {
+    private final Areas AREA = Areas.WC;
 
     private final LightIcon luzIcon;
     private final ACIcon acIcon;
     private final VentilatorIcon ventiladorIcon;
     private final IrrigationIcon regaIcon;
 
-    public GUIEventSimulation() {
+    public GUIEventSimulation() throws ClassNotFoundException, IOException {
         setTitle("IscoT - Simulação GUI Alargada (Fases 1 a 3)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridLayout(2, 4, 15, 15));
@@ -29,14 +39,32 @@ public class GUIEventSimulation extends JFrame {
         // ==========================================
         // 1. SENSORES (Painéis de Controlo)
         // ==========================================
+        TemperaturaSensor temperaturaSensor = new TemperaturaSensor(AREA);
+        temperaturaSensor.connectToServer();
+        temperaturaSensor.registerWithServer();
+
+        GroundMoistureSensor groundMoistureSensor = new GroundMoistureSensor(AREA);
+        groundMoistureSensor.connectToServer();
+        groundMoistureSensor.registerWithServer();
+
+        LightSensor lightSensor = new LightSensor(AREA);
+        lightSensor.connectToServer();
+        lightSensor.registerWithServer();
+
+        HumiditySensor humiditySensor = new HumiditySensor(AREA);
+        humiditySensor.connectToServer();
+        humiditySensor.registerWithServer();
 
         // Sensor de Temperatura
         SensorControl sensorTemp = new SensorControl(
                 " ", "Sensor Temperatura", "ºC",
                 16.0, 30.0, 0.5, 23.0,
                 valor -> {
-                    TemperatureSensorEvent evento = new TemperatureSensorEvent(Areas.Kitchen, 1, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
+                    try {
+                        temperaturaSensor.sendEvent(new TemperatureSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        e.printStackTrace();
+                    }
                 }
         );
 
@@ -45,8 +73,11 @@ public class GUIEventSimulation extends JFrame {
                 " ", "Sensor Humidade Ar", "%",
                 0.0, 100.0, 1.0, 50.0,
                 valor -> {
-                    HumiditySensorEvent evento = new HumiditySensorEvent(Areas.WC, 2, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
+                    try {
+                        humiditySensor.sendEvent(new HumiditySensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        e.printStackTrace();
+                    }
                 }
         );
 
@@ -54,9 +85,12 @@ public class GUIEventSimulation extends JFrame {
         SensorControl sensorSolo = new SensorControl(
                 " ", "Sensor Humidade Solo", "%",
                 0.0, 100.0, 1.0, 30.0,
-                    valor -> {
-                        GroundMoistureSensorEvent evento = new GroundMoistureSensorEvent(Areas.Garden, 3, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
+                valor -> {
+                    try {
+                        groundMoistureSensor.sendEvent(new GroundMoistureSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        e.printStackTrace();
+                    }
                 }
         );
 
@@ -65,98 +99,125 @@ public class GUIEventSimulation extends JFrame {
                 " ", "Sensor de Luz", "lx",
                 0.0, 1000.0, 10.0, 200.0,
                 valor -> {
-                    LightSensorEvent evento = new LightSensorEvent(Areas.LivingRoom, 4, valor);
-                    System.out.println("[GUI -> SENSOR EVENT] " + evento);
+                    try {
+                        lightSensor.sendEvent(new LightSensorEvent(AREA, 1, valor));
+                    } catch (ClassNotFoundException | IOException e) {
+                        e.printStackTrace();
+                    }
                 }
         );
 
         // ==========================================
         // 2. ATUADORES (Componentes Visuais + Botões de Simulação)
         // ==========================================
+        Light luz = new Light(AREA);
+        luz.connectToServer();
+        luz.registerWithServer();
 
+        Irrigation rega = new Irrigation(AREA);
+        rega.connectToServer();
+        rega.registerWithServer();
+
+        AC ac = new AC(AREA);
+        ac.connectToServer();
+        ac.registerWithServer();
+
+        Ventilator ventilator = new Ventilator(AREA);
+        ventilator.connectToServer();
+        ventilator.registerWithServer();
+
+        
+        
         // A) Atuador de Iluminação (LightIcon)
         luzIcon = new LightIcon();
-        JButton btnLuz = new JButton("Ligar/Desligar Luz");
-        btnLuz.addActionListener(e -> {
-            boolean novoEstado = !luzIcon.isLigada();
-            AreaLightingOrderEvent ordem = new AreaLightingOrderEvent(Areas.Kitchen, 101, novoEstado);
-            luzIcon.setLigada(novoEstado);
-            System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-            System.out.println("[HISTÓRICO ATUADOR] Luz " + (novoEstado ? "LIGADA" : "DESLIGADA"));
-        });
-        JPanel painelLuz = criarPainelAtuador("Iluminação", luzIcon, btnLuz);
-
+        luzIcon.setLigada(false);
+        JPanel painelLuz = criarPainelAtuador("Luz", luzIcon);
+    
         // B) Atuador de Ar Condicionado (ACIcon)
         acIcon = new ACIcon();
-        JButton btnAC = new JButton("Ligar/Desligar AC");
-        btnAC.addActionListener(e -> {
-            AirConditioningMode novoModo = (acIcon.getModo() == AirConditioningMode.Desligado)
-                    ? AirConditioningMode.Frio
-                    : AirConditioningMode.Desligado;
-
-            acIcon.setModo(novoModo);
-            acIcon.setTemperatura(23.5);
-            AreaTemperatureOrderEvent ordem = new AreaTemperatureOrderEvent(Areas.LivingRoom, 102, AirConditioningMode.Aquecimento);
-
-            System.out.println("[GUI -> ACTUATOR ORDER] AC Modo: " + ordem);
-            System.out.println("[HISTÓRICO ATUADOR] Ar Condicionado " + novoModo);
-        });
-        JPanel painelAC = criarPainelAtuador("Ar Condicionado", acIcon, btnAC);
-
+        acIcon.setModo(AirConditioningMode.Desligado);
+        JPanel painelAC = criarPainelAtuador("AC", acIcon);
+    
         // C) Atuador de Ventilação (VentilatorIcon)
         ventiladorIcon = new VentilatorIcon();
-        JButton btnVentilador = new JButton("Ligar/Desligar Ventilador");
-        btnVentilador.addActionListener(e -> {
-            boolean novoEstado = !ventiladorIcon.isLigado();
-            ventiladorIcon.setLigado(novoEstado);
-            AreaVentilationOrderEvent ordem = new AreaVentilationOrderEvent(Areas.WC, 103, AirConditioningMode.Ventilação);
-
-            System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-            System.out.println("[HISTÓRICO ATUADOR] Ventilador " + (novoEstado ? "LIGADO" : "DESLIGADO"));
-        });
-        JPanel painelVentilador = criarPainelAtuador("Ventilação", ventiladorIcon, btnVentilador);
-
+        ventiladorIcon.setLigado(false);
+        JPanel painelVentilador = criarPainelAtuador("Ventilador", ventiladorIcon);
+    
         // D) Atuador de Rega (IrrigationIcon)
         regaIcon = new IrrigationIcon();
-        JButton btnRega = new JButton("Ligar/Desligar Rega");
-        btnRega.addActionListener(e -> {
-            boolean novoEstado = !regaIcon.isAtiva();
-            regaIcon.setAtiva(novoEstado);
-            regaIcon.setZona(1);
-            regaIcon.setDuracao(15);
-            AreaIrrigationOrderEvent ordem = new AreaIrrigationOrderEvent(Areas.Garden, 104, novoEstado);
+        regaIcon.setAtiva(false);
+        JPanel painelRega = criarPainelAtuador("Rega", regaIcon);
 
-            System.out.println("[GUI -> ACTUATOR ORDER] " + ordem);
-            System.out.println("[HISTÓRICO ATUADOR] Rega " + (novoEstado ? "LIGADA" : "DESLIGADA"));
-        });
-        JPanel painelRega = criarPainelAtuador("Rega", regaIcon, btnRega);
+        Thread threadVentilador = new Thread(() -> {
+            try {
+                AreaVentilationOrderEvent event = (AreaVentilationOrderEvent) ventilator.listenToServer();
+			    ventiladorIcon.setLigado(event.getStartVentilation() == AirConditioningMode.Ventilação ? true : false);
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Ventilador");
+        threadVentilador.start();
 
+        Thread threadAC = new Thread(() -> {
+            try {
+                AreaTemperatureOrderEvent event = (AreaTemperatureOrderEvent) ac.listenToServer();
+			    acIcon.setModo(event.getOrder());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "AC");
+        threadAC.start();
+
+        Thread threadRega = new Thread(() -> {
+            try {
+                AreaIrrigationOrderEvent event = (AreaIrrigationOrderEvent) rega.listenToServer();
+                regaIcon.setAtivo(event.startIrrigation());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Rega");
+        threadRega.start();
+
+        Thread threadLuz = new Thread(() -> {
+            try {
+                AreaLightingOrderEvent event = (AreaLightingOrderEvent) luz.listenToServer();
+                luzIcon.setAtivo(event.turnOn());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Luz");
+        threadLuz.start();
+    
         // Adicionar todos os painéis à janela principal
         add(sensorTemp);
         add(sensorHumidadeAr);
         add(sensorSolo);
         add(sensorLuz);
-
-        add(painelLuz);
+    
         add(painelAC);
         add(painelVentilador);
         add(painelRega);
+        add(painelLuz);
 
         pack();
         setLocationRelativeTo(null);
+
     }
 
-    private JPanel criarPainelAtuador(String titulo, JComponent icone, JButton botao) {
+    private JPanel criarPainelAtuador(String titulo, JComponent icone) {
         JPanel painel = new JPanel(new BorderLayout(5, 5));
         painel.setBorder(BorderFactory.createTitledBorder(titulo));
         painel.add(icone, BorderLayout.CENTER);
-        painel.add(botao, BorderLayout.SOUTH);
         return painel;
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            new GUIEventSimulation().setVisible(true);
+            try {
+                new GUIEventSimulation().setVisible(true);
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
         });
     }
 }
