@@ -39,6 +39,7 @@ public class Server {
         try {
             while (!Thread.currentThread().isInterrupted()) {
                 Event event = queue.take();
+                System.out.println(event);
                 dispatchAndWaitConsumption(area, event);
             }
         } catch (InterruptedException | IOException e) {

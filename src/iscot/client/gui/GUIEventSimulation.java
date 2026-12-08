@@ -2,7 +2,6 @@ package iscot.client.gui;
 
 import iscot.enums.Areas;
 import iscot.client.AC;
-import iscot.client.Decisor;
 import iscot.client.GroundMoistureSensor;
 import iscot.client.HumiditySensor;
 import iscot.client.LightSensor;
@@ -12,8 +11,10 @@ import iscot.client.TemperaturaSensor;
 import iscot.client.Ventilator;
 import iscot.enums.AirConditioningMode;
 import iscot.events.SensorEvents.TemperatureSensorEvent;
-import iscot.server.Server;
 import iscot.events.SensorEvents.HumiditySensorEvent;
+import iscot.events.HighLevelOrderEvents.AreaIrrigationOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaLightingOrderEvent;
+import iscot.events.HighLevelOrderEvents.AreaTemperatureOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 import iscot.events.SensorEvents.GroundMoistureSensorEvent;
 import iscot.events.SensorEvents.LightSensorEvent;
@@ -110,8 +111,17 @@ public class GUIEventSimulation extends JFrame {
         // 2. ATUADORES (Componentes Visuais + Botões de Simulação)
         // ==========================================
         Light luz = new Light(AREA);
+        luz.connectToServer();
+        luz.registerWithServer();
+
         Irrigation rega = new Irrigation(AREA);
+        rega.connectToServer();
+        rega.registerWithServer();
+
         AC ac = new AC(AREA);
+        ac.connectToServer();
+        ac.registerWithServer();
+
         Ventilator ventilator = new Ventilator(AREA);
         ventilator.connectToServer();
         ventilator.registerWithServer();
@@ -147,6 +157,36 @@ public class GUIEventSimulation extends JFrame {
             }
         }, "Ventilador");
         threadVentilador.start();
+
+        Thread threadAC = new Thread(() -> {
+            try {
+                AreaTemperatureOrderEvent event = (AreaTemperatureOrderEvent) ac.listenToServer();
+			    acIcon.setModo(event.getOrder());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "AC");
+        threadAC.start();
+
+        Thread threadRega = new Thread(() -> {
+            try {
+                AreaIrrigationOrderEvent event = (AreaIrrigationOrderEvent) rega.listenToServer();
+                regaIcon.setAtivo(event.startIrrigation());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Rega");
+        threadRega.start();
+
+        Thread threadLuz = new Thread(() -> {
+            try {
+                AreaLightingOrderEvent event = (AreaLightingOrderEvent) luz.listenToServer();
+                luzIcon.setAtivo(event.turnOn());
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
+        }, "Luz");
+        threadLuz.start();
     
         // Adicionar todos os painéis à janela principal
         add(sensorTemp);

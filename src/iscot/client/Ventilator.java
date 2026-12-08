@@ -10,7 +10,6 @@ import javax.swing.JPanel;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
-import iscot.events.HighLevelOrderEvent;
 import iscot.events.HighLevelOrderEvents.AreaVentilationOrderEvent;
 
 public class Ventilator extends Atuador{
