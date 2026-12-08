@@ -32,7 +32,7 @@ public class GUIEventSimulation extends JFrame {
     private final IrrigationIcon regaIcon;
 
     public GUIEventSimulation() throws ClassNotFoundException, IOException {
-        setTitle("IscoT - Simulação GUI Alargada (Fases 1 a 3)");
+        setTitle("Simulação GUI");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridLayout(2, 4, 15, 15));
 
