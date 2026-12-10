@@ -17,10 +17,10 @@ public class Connection implements Runnable{
     private ObjectOutputStream out;
     private Socket socket;
     private Server server;
-    
+
     private Areas area;
     private Type type;
-    
+
     private Deque<ModifiedCountdownLatch> pendingLatches = new ArrayDeque<>();
 
 

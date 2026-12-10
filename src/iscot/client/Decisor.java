@@ -57,7 +57,7 @@ public class Decisor extends Client{
     private void handleLight(LightSensorEvent event) throws ClassNotFoundException, IOException {
         if(event.getLuz() < LOW_LIGHT_THRESHOLD) {
             sendEvent(new AreaLightingOrderEvent(getArea(), 0, true));
-        } 
+        }
         else {
             sendEvent(new AreaLightingOrderEvent(getArea(), 0, false));
         }
@@ -66,16 +66,16 @@ public class Decisor extends Client{
     private void handleHumidity(HumiditySensorEvent event) throws ClassNotFoundException, IOException {
         if(event.getHumidityPercentage() > HIGH_HUMIDITY_THRESHOLD) {
             sendEvent(new AreaVentilationOrderEvent(getArea(), 0, AirConditioningMode.Ventilação));
-        } 
+        }
         else if(event.getHumidityPercentage() < LOW_HUMIDITY_THRESHOLD) {
             sendEvent(new AreaVentilationOrderEvent(getArea(), 0, AirConditioningMode.Desligado));
-        } 
+        }
     }
 
     private void handleMoisture(GroundMoistureSensorEvent event) throws ClassNotFoundException, IOException {
         if(event.getMoisture() < MOISTURE_THRESHOLD) {
             sendEvent(new AreaIrrigationOrderEvent(getArea(), 0, true));
-        } 
+        }
         else {
             sendEvent(new AreaIrrigationOrderEvent(getArea(), 0, false));
         }
@@ -84,19 +84,19 @@ public class Decisor extends Client{
     private void handleTemperature(TemperatureSensorEvent event) throws ClassNotFoundException, IOException {
         if(event.getTemperature() < LOW_TEMP_THRESHOLD) {
             sendEvent(new AreaTemperatureOrderEvent(getArea(), 0, AirConditioningMode.Aquecimento));
-        } 
+        }
         else if(event.getTemperature() > HIGH_TEMP_THRESHOLD) {
             sendEvent(new AreaTemperatureOrderEvent(getArea(), 0, AirConditioningMode.Frio));
         }
-    }    
 
-    public void main(String[] args) throws ClassNotFoundException, IOException {
-        if(args.length != 1) {
-            System.out.println("erro nos argumentos");
-            return;
-        }
-
-        Decisor decisor = new Decisor(Areas.valueOf(args[0]));
-        decisor.listens();
     }
+    public static void main(String[] args) throws ClassNotFoundException, IOException {
+        Areas area = Areas.Kitchen;
+        if (args.length >= 1) {
+            area = Areas.valueOf(args[0]);
+        }
+        new Decisor(area).listens();
+    }
+
+
 }
